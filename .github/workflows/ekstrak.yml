@@ -1,0 +1,28 @@
+name: Ekstrak ZIP ke root
+on:
+  push:
+    paths:
+      - '*.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak ZIP langsung ke root repo
+        run: |
+          set -e
+          ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n1)
+          [ -n "$ZIP" ] || { echo "Tidak ada ZIP di root, selesai."; exit 0; }
+          unzip -q -o "$ZIP" -d .
+          rm -f ./*.zip
+          test -f index.html
+      - name: Commit hasil ekstrak
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "Tidak ada perubahan" || git commit -m "Ekstrak ZIP ke root"
+          git push
