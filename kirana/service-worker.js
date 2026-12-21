@@ -1,4 +1,0 @@
-const C='kirana-v3',F=['./','index.html','manifest.json','css/style.css','js/main.js','js/levels.js','assets/icons/icon.svg'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
