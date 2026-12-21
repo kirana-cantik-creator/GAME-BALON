@@ -1,0 +1,74 @@
+name: Build APK Android
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cek file game di root
+        run: |
+          test -f index.html || { echo "index.html tidak ada di root. Jalankan dulu workflow ekstrak ZIP."; exit 1; }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Siapkan folder www dari file game
+        run: |
+          mkdir -p www
+          cp index.html www/
+          for f in css js assets manifest.json; do [ -e "$f" ] && cp -r "$f" www/ || true; done
+          ls www
+
+      - name: Pasang Capacitor dan buat proyek Android
+        run: |
+          npm init -y
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "Kirana Bubble Blast" com.kirana.bubbleblast --web-dir www
+          npx cap add android
+          sed -i 's/<activity /<activity android:screenOrientation="portrait" /' android/app/src/main/AndroidManifest.xml
+
+      - name: Pasang ikon aplikasi
+        run: |
+          sudo apt-get install -y imagemagick
+          RES=android/app/src/main/res
+          rm -rf $RES/mipmap-anydpi-v26
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d=${pair%%:*}; s=${pair##*:}
+            for n in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              convert assets/icons/icon-512.png -resize ${s}x${s} $RES/mipmap-$d/$n.png
+            done
+          done
+
+      - name: Sinkron dan build APK
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Ganti nama APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Kirana-Bubble-Blast.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kirana-Bubble-Blast-apk
+          path: Kirana-Bubble-Blast.apk
+
+      - name: Rilis APK agar mudah diunduh dari HP
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-terbaru
+          name: APK Kirana Bubble Blast (terbaru)
+          body: Unduh Kirana-Bubble-Blast.apk lalu pasang di Android.
+          files: Kirana-Bubble-Blast.apk
+          prerelease: true
