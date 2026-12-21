@@ -1,0 +1,21 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a1650;touch-action:none;font-family:"Trebuchet MS",system-ui,sans-serif}
+#app{position:fixed;inset:0;margin:auto;height:min(100dvh,calc(100vw*16/9));width:min(100vw,calc(100dvh*9/16))}
+canvas{width:100%;height:100%;display:block}
+#hud,#ui{position:absolute;inset:0;pointer-events:none}
+#ui{display:none;align-items:center;justify-content:center;background:rgba(40,16,80,.55);pointer-events:auto;overflow:auto}
+.panel{width:90%;max-height:94%;overflow:auto;text-align:center;color:#fff;background:linear-gradient(#ff9ad5cc,#8e5cffcc);border:3px solid #fff8;border-radius:26px;padding:14px;box-shadow:0 10px 30px #0006}
+h1{margin:4px 0 0;font-size:30px;text-shadow:0 3px #7a2a8a}h2{margin:0 0 6px;font-size:18px;color:#fff3a0}p{margin:6px 0;font-size:14px}
+.logo{width:110px;height:110px;animation:bob 2s ease-in-out infinite;filter:drop-shadow(0 6px 6px #0005)}
+@keyframes bob{50%{transform:translateY(-8px) rotate(3deg)}}
+.btn{display:block;width:100%;margin:8px 0;padding:12px;font:bold 17px inherit;font-family:inherit;color:#fff;border:0;border-radius:16px;background:linear-gradient(#ffd93d,#ff9a3d);box-shadow:0 5px #b5651d,0 8px 10px #0004;text-shadow:0 2px #0003;pointer-events:auto}
+.btn:active{transform:translateY(4px);box-shadow:0 1px #b5651d}
+.btn.b2{background:linear-gradient(#5be7ff,#3d8bff);box-shadow:0 5px #1d4fb5}.btn.b3{background:linear-gradient(#ff8fd0,#d63c9c);box-shadow:0 5px #8f1f64}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.grid .btn{margin:0;padding:8px 0;font-size:14px}.grid .lock{filter:grayscale(1);opacity:.55}
+.tabs{display:flex;gap:4px;overflow:auto}.tabs .btn{width:auto;padding:6px 10px;font-size:12px;white-space:nowrap}
+.top{position:absolute;top:4px;left:4px;right:4px;display:flex;justify-content:space-between;color:#fff;font-weight:bold;font-size:15px;text-shadow:0 2px #0007}
+.top span{background:#0004;padding:3px 9px;border-radius:12px}
+.bar{position:absolute;top:30px;left:20%;right:20%;height:10px;background:#0006;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(#ff6b6b,#c0143c)}
+.bot{position:absolute;bottom:4px;left:4px;right:4px;display:flex;gap:6px;justify-content:center}
+.bot .btn{width:auto;margin:0;padding:8px 11px;font-size:15px;pointer-events:auto;border-radius:14px}
+select{font:inherit;padding:6px;border-radius:10px}
