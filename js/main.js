@@ -1,5 +1,5 @@
 import {WORLDS,BOSSES,makeLevel} from './levels.js';
-const $=s=>document.querySelector(s),cv=$('#cv'),cx=cv.getContext('2d'),ui=$('#ui'),hud=$('#hud');
+const $=s=>document.querySelector(s),cv=$('#cv'),cb=$('#cb'),c3=$('#c3'),bx=cb.getContext('2d'),ui=$('#ui'),hud=$('#hud');let cx=cv.getContext('2d');
 const R=18,W=360,H=640,RH=R*1.7320508,SX=180,SY=555,LOSE=14;
 const COL=['#ff4d6d','#3d8bff','#3ddc84','#ffd93d','#a66bff','#ff8fd0','#ff9a3d','#2fe6d6','#4a3a5a'];
 const KEY='kirana-save-v1';
@@ -30,7 +30,7 @@ function daily(){const d=new Date().toDateString();let m;
  show(`<div class=panel><h2>🎁 ${T('HADIAH HARIAN','DAILY REWARD')}</h2><p>${m}</p><button class="btn b3" data-a=menu>${T('Kembali','Back')}</button></div>`)}
 let shopMsg='';
 function shop(){show(`<div class=panel><h2>🛒 ${T('TOKO','SHOP')}</h2><p>🪙 ${S.coins} 💎 ${S.gems}</p>${[['bomb','💣 Bomb',50],['rb','🌈 Rainbow',60],['shots','➕ Extra Shots +5',40]].map(([k,n,p])=>`<button class=btn data-a=buy data-v=${k},${p}>${n} (${S[k]}) — 🪙${p}</button>`).join('')}<button class="btn b2" data-a=buy data-v=gem,10>💎 → 🪙 150 (10💎)</button><input id=cc class=inp placeholder="${T('Kode cheat','Cheat code')}" inputmode=numeric><button class="btn b3" data-a=cheat>🔑 ${T('Masukkan kode','Enter code')}</button><p>${shopMsg}</p><button class="btn b3" data-a=menu>${T('Kembali','Back')}</button></div>`)}
-function setScreen(){show(`<div class=panel><h2>⚙ ${T('PENGATURAN','SETTINGS')}</h2><button class="btn b2" data-a=tg data-v=snd>🔊 ${T('Suara','Sound')}: ${S.snd?'ON':'OFF'}</button><button class="btn b2" data-a=tg data-v=vib>📳 ${T('Getar','Vibration')}: ${S.vib?'ON':'OFF'}</button><button class="btn b2" data-a=lang>🌐 ${S.lang==='id'?'Bahasa Indonesia':'English'}</button><p>📊 ${T('Main','Played')}: ${S.played} | ${T('Menang','Wins')}: ${S.wins} | ${T('Skor tertinggi','Best score')}: ${S.best} | ${T('Gelembung pecah','Popped')}: ${S.popped}</p><button class="btn b2" data-a=qual>✨ ${T('Kualitas grafis','Graphics quality')}: ${S.q===0?T('Rendah','Low'):T('Tinggi','High')}</button><button class="btn b2" data-a=sens>🎯 ${T('Sensitivitas bidik','Aim sensitivity')}: ${['Low','Mid','High'][(S.sens||3)-1]}</button><button class="btn b2" data-a=upd>🔄 ${T('Cek pembaruan','Check for updates')}</button><button class=btn data-a=backup>💾 Backup</button><button class=btn data-a=restore>📂 Restore</button><input id=rf type=file accept=.json hidden><div class=about><img class=dev src=assets/images/dev.webp alt="KIRANA CANTIK"><p><b>KIRANA CANTIK – BUBBLE BLAST 3D</b></p><p>${T('Dibuat oleh','Made by')} <b>KIRANA CANTIK</b></p><p style="font-size:12px;opacity:.8">Developer: KIRANA CANTIK · v${VER} · ${T('Mode offline','Offline mode')}</p></div><button class="btn b3" data-a=reset>🗑 ${T('Reset progres','Reset progress')}</button><button class="btn b3" data-a=menu>${T('Kembali','Back')}</button></div>`);
+function setScreen(){show(`<div class=panel><h2>⚙ ${T('PENGATURAN','SETTINGS')}</h2><button class="btn b2" data-a=tg data-v=snd>🔊 ${T('Suara','Sound')}: ${S.snd?'ON':'OFF'}</button><button class="btn b2" data-a=tg data-v=vib>📳 ${T('Getar','Vibration')}: ${S.vib?'ON':'OFF'}</button><button class="btn b2" data-a=lang>🌐 ${S.lang==='id'?'Bahasa Indonesia':'English'}</button><p>📊 ${T('Main','Played')}: ${S.played} | ${T('Menang','Wins')}: ${S.wins} | ${T('Skor tertinggi','Best score')}: ${S.best} | ${T('Gelembung pecah','Popped')}: ${S.popped}</p><button class="btn b2" data-a=qual>✨ ${T('Kualitas grafis','Graphics quality')}: ${S.q===0?'2D · '+T('Rendah','Low'):'3D · '+T('Tinggi','High')}</button><button class="btn b2" data-a=sens>🎯 ${T('Sensitivitas bidik','Aim sensitivity')}: ${['Low','Mid','High'][(S.sens||3)-1]}</button><button class="btn b2" data-a=upd>🔄 ${T('Cek pembaruan','Check for updates')}</button><button class=btn data-a=backup>💾 Backup</button><button class=btn data-a=restore>📂 Restore</button><input id=rf type=file accept=.json hidden><div class=about><img class=dev src=assets/images/dev.webp alt="KIRANA CANTIK"><p><b>KIRANA CANTIK – BUBBLE BLAST 3D</b></p><p>${T('Dibuat oleh','Made by')} <b>KIRANA CANTIK</b></p><p style="font-size:12px;opacity:.8">Developer: KIRANA CANTIK · v${VER} · ${T('Mode offline','Offline mode')}</p></div><button class="btn b3" data-a=reset>🗑 ${T('Reset progres','Reset progress')}</button><button class="btn b3" data-a=menu>${T('Kembali','Back')}</button></div>`);
  $('#rf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{Object.assign(S,JSON.parse(t));save();menu()}catch(x){alert('File tidak valid / Invalid file')}})}}
 function help(){show(`<div class=panel><h2>❓ ${T('PANDUAN','GUIDE')}</h2><p>${T('Sentuh & geser untuk membidik, lepaskan untuk menembak. Cocokkan 3+ warna yang sama. Gelembung yang tergantung akan jatuh. 🔄 menukar bola. 💣 meledakkan area, 🌈 menghapus satu warna, ➕ menambah 5 tembakan. 🧊 es perlu 1 ledakan di sampingnya, ⚫ batu hanya jatuh bila tak tertopang. Bola spesial: 🚀 satu baris, ⚡ satu kolom, ⭐ bonus skor, 💎 kristal. Misi harian memberi hadiah. Mode: Classic, Limited Shots, Time Challenge, Boss Battle. Bintang tergantung sisa tembakan.','Touch & drag to aim, release to shoot. Match 3+ of one color. Unsupported bubbles fall. 🔄 swaps balls. 💣 blasts an area, 🌈 clears one color, ➕ adds 5 shots. Ice needs one adjacent pop to melt, stone only falls when unsupported. Ice ❄️ melts ice, chains and timers nearby; Magic 🪄 clears the adjacent color group; ⛓ chains need 2 adjacent pops; ? dark bubbles reveal when a neighbor pops; finishing a world boss gives a world reward. Rescue: free every caged animal 🐾. Treasure Hunt: find every 🎁. Boss wins open a treasure chest. Daily Challenge: one new level per day with bonus rewards. Lucky Wheel: 3 free spins a day. Special balls: 🔥 burns a line, ×2 doubles score, ⏲ red-ring bubbles explode when their number hits 0 so pop them, bosses add rows every 7 shots, 🚀 clears a row, ⚡ a column, ⭐ bonus score, 💎 gem. Missions give rewards. Modes: Classic, Limited Shots, Time Challenge, Boss Battle. Stars depend on shots left.')}</p><button class="btn b3" data-a=menu>${T('Kembali','Back')}</button></div>`)}
 const mref=()=>{const d=new Date().toDateString();if(!S.m||S.m.d!==d)S.m={d,pop:0,win:0,cl:[]};return S.m};
@@ -49,7 +49,7 @@ function wheel(){const d=new Date().toDateString();if(!S.wh||S.wh.d!==d)S.wh={d,
 const COST=[['Pink Princess','👑',0,0],['Crystal Queen','💎',200,170],['Rainbow Girl','🌈',150,300],['Golden Princess','✨',250,45],['Magic Star','⭐',500,230]];
 const CBT=[['+2 tembakan tiap level','+2 shots per level'],['+20% koin kemenangan','+20% win coins'],['+2 tembakan tiap level','+2 shots per level'],['+10% skor','+10% score'],['bola spesial lebih sering','more special balls']];
 function costs(){S.cs=S.cs||[0];show(`<div class=panel><h2>👗 ${T('KOLEKSI KARAKTER','CHARACTERS')}</h2><p>🪙 ${S.coins}</p>${COST.map((c,i)=>`<img class=pic src=assets/characters/skin${i}.webp alt=""><p><b>Kirana ${c[0]}</b><br>${T(CBT[i][0],CBT[i][1])}</p><button class="btn ${(S.cost||0)===i?'b2':''}" data-a=${S.cs.includes(i)?'wear':'buycost'} data-v=${i}>${S.cs.includes(i)?((S.cost||0)===i?'✅ '+T('Dipakai','Worn'):T('Pakai','Wear')):'🪙 '+c[2]}</button>`).join('')}<button class="btn b3" data-a=menu>${T('Kembali','Back')}</button></div>`)}
-const VER=16,PAGE='https://kirana-cantik-creator.github.io/GAME-BALON/',APKURL='https://github.com/kirana-cantik-creator/GAME-BALON/releases/download/apk-terbaru/Kirana-Bubble-Blast.apk';
+const VER=17,PAGE='https://kirana-cantik-creator.github.io/GAME-BALON/',APKURL='https://github.com/kirana-cantik-creator/GAME-BALON/releases/download/apk-terbaru/Kirana-Bubble-Blast.apk';
 const NATIVE=!!(globalThis.Capacitor&&globalThis.Capacitor.isNativePlatform&&globalThis.Capacitor.isNativePlatform());let upd=null;
 const openUrl=u=>{const B=globalThis.Capacitor&&globalThis.Capacitor.Plugins&&globalThis.Capacitor.Plugins.Browser;if(B&&B.open)B.open({url:u});else window.open(u,'_blank')};
 async function checkUpd(manual){try{const r=await fetch(PAGE+'version.json?t='+Date.now(),{cache:'no-store'}),j=await r.json();upd=j.version>VER?j:null;if(manual)updScreen(j)}catch(e){if(manual)updScreen(null)}}
@@ -142,7 +142,24 @@ function update(dt){if(G.paused||G.over&&!G.shot&&0)return;
   if(hit){G.shot=null;attach(s);if(!G.over){G.cur=G.next;G.next=pick()}hudUpd();break}}}
  for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.l-=dt}G.parts=G.parts.filter(p=>p.l>0);
  for(const f of G.fall){f.vy+=900*dt;f.y+=f.vy*dt}G.fall=G.fall.filter(f=>f.y<H+30)}
-function bub(x,y,c,t=0,k,e){const r=R-1;let g;cx.save();cx.shadowColor='rgba(0,0,0,.3)';cx.shadowBlur=S.q===0?0:6;cx.shadowOffsetY=3;
+let T3=null;const B3=[];
+function over(x,y,t,k,e){const r=R-1;
+ if(t===2){cx.fillStyle='rgba(200,240,255,.5)';cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.stroke()}
+ if(t===3){cx.strokeStyle='#f22';cx.lineWidth=3;cx.beginPath();cx.arc(x,y,r,0,6.283);cx.stroke()}
+ if(t===4){cx.strokeStyle='#888';cx.lineWidth=4;cx.setLineDash([3,3]);cx.beginPath();cx.arc(x,y,r,0,6.283);cx.stroke();cx.setLineDash([])}
+ const E={bomb:'💣',rocket:'🚀',lightning:'⚡',star:'⭐',crystal:'💎',fire:'🔥',double:'×2',ice:'❄️',magic:'🪄'};cx.font='14px sans-serif';cx.fillStyle='#fff';if(E[k])cx.fillText(E[k],x-8,y+5);if(e)cx.fillText(e,x-8,y+5)}
+function render3D(){const on=!!T3&&S.q!==0;c3.style.display=on?'block':'none';if(!on)return;const{R3,sc,cam,mesh,MAX,dummy,col}=T3;let n=0;
+ for(const o of B3){if(n>=MAX)break;const[x,y,c,t,k]=o;dummy.position.set(x,-y,0);dummy.updateMatrix();mesh.setMatrixAt(n,dummy.matrix);
+  col.set(t===1?'#9a9aa8':k==='bomb'?'#2a2a38':k==='rb'?`hsl(${(performance.now()/8)%360},90%,60%)`:(COL[c]||'#ffffff'));mesh.setColorAt(n,col);n++}
+ mesh.count=n;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+ const sh=G&&G.shake>0?8:0,sx=(Math.random()-.5)*sh,sy=(Math.random()-.5)*sh;cam.position.set(W/2+sx,-H/2+sy,700);cam.lookAt(W/2+sx,-H/2+sy,0);R3.render(sc,cam)}
+function init3(THREE){try{const R3=new THREE.WebGLRenderer({canvas:c3,alpha:true,antialias:true});R3.setPixelRatio(Math.min(globalThis.devicePixelRatio||1,2));R3.setSize(W,H,false);R3.setClearColor(0x000000,0);
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(2*Math.atan(H/2/700)*180/Math.PI,W/H,10,2000);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x9a7acc,1.1));const d1=new THREE.DirectionalLight(0xffffff,2.4);d1.position.set(-120,220,420);sc.add(d1);const d2=new THREE.DirectionalLight(0xbfe9ff,.8);d2.position.set(200,-100,200);sc.add(d2);
+ const MAX=400,mesh=new THREE.InstancedMesh(new THREE.SphereGeometry(R-1,28,20),new THREE.MeshStandardMaterial({roughness:.16,metalness:.08}),MAX);mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);const col=new THREE.Color();mesh.setColorAt(0,col.set('#ffffff'));mesh.count=0;sc.add(mesh);
+ T3={R3,sc,cam,mesh,MAX,dummy:new THREE.Object3D(),col}}catch(e){T3=null}}
+import('./three.module.min.js').then(init3).catch(()=>{T3=null});
+function bub(x,y,c,t=0,k,e,flat){if(T3&&S.q!==0&&!flat){B3.push([x,y,c,t,k]);over(x,y,t,k,e);return}const r=R-1;let g;cx.save();cx.shadowColor='rgba(0,0,0,.3)';cx.shadowBlur=S.q===0?0:6;cx.shadowOffsetY=3;
  if(t===1){g=cx.createRadialGradient(x-5,y-6,2,x,y,r);g.addColorStop(0,'#ddd');g.addColorStop(1,'#556')}
  else if(k==='bomb'){g=cx.createRadialGradient(x-5,y-6,2,x,y,r);g.addColorStop(0,'#888');g.addColorStop(1,'#111')}
  else if(k==='rb'){g=cx.createLinearGradient(x-r,y-r,x+r,y+r);['#f55','#fd4','#5d8','#49f','#a6f'].forEach((q,i)=>g.addColorStop(i/4,q))}
@@ -151,8 +168,8 @@ function bub(x,y,c,t=0,k,e){const r=R-1;let g;cx.save();cx.shadowColor='rgba(0,0
  if(t===2){cx.fillStyle='rgba(200,240,255,.6)';cx.fill();cx.strokeStyle='#fff';cx.stroke()}if(t===3){cx.strokeStyle='#f22';cx.lineWidth=3;cx.stroke()}if(t===4){cx.strokeStyle='#888';cx.lineWidth=4;cx.setLineDash([3,3]);cx.stroke();cx.setLineDash([])}
  cx.font='14px sans-serif';const E={bomb:'💣',rocket:'🚀',lightning:'⚡',star:'⭐',crystal:'💎',fire:'🔥',double:'×2',ice:'❄️',magic:'🪄'};if(E[k])cx.fillText(E[k],x-8,y+5);if(e)cx.fillText(e,x-8,y+5);
  cx.fillStyle='rgba(255,255,255,.75)';cx.beginPath();cx.ellipse(x-5,y-7,4.5,2.6,-.6,0,6.283);cx.fill()}
-function bg(){const w=WORLDS[G?G.lv.w:0],g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,w[1]);g.addColorStop(1,w[2]);cx.fillStyle=g;cx.fillRect(0,0,W,H);
- const t=performance.now()/1000;cx.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<9;i++){cx.beginPath();cx.arc((i*97+t*8*(i%3+1))%420-30,(i*71+t*14)%700-30,10+i*3,0,6.283);cx.fill()}}
+function bg(){const w=WORLDS[G?G.lv.w:0],g=bx.createLinearGradient(0,0,0,H);g.addColorStop(0,w[1]);g.addColorStop(1,w[2]);bx.fillStyle=g;bx.fillRect(0,0,W,H);
+ const t=performance.now()/1000;bx.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<9;i++){bx.beginPath();bx.arc((i*97+t*8*(i%3+1))%420-30,(i*71+t*14)%700-30,10+i*3,0,6.283);bx.fill()}}
 function guide(){let x=SX,y=SY,vx=Math.cos(G.aim)*5,vy=Math.sin(G.aim)*5,b=0;const pts=cells();cx.fillStyle='rgba(255,255,255,.85)';
  for(let i=0;i<160;i++){x+=vx;y+=vy;if(x<R||x>W-R){vx=-vx;x=Math.max(R,Math.min(W-R,x));if(++b>2)break}if(y<=R)break;
   if(pts.some(([r,c])=>{const[a,d]=pos(r,c);return(a-x)**2+(d-y)**2<(2*R-4)**2}))break;if(i%3===0&&i>4){cx.beginPath();cx.arc(x,y,2.5,0,6.283);cx.fill()}}}
@@ -173,20 +190,20 @@ function mascot(x,y){const m=G.mood,t=performance.now()/1000,by=y+Math.sin(t*3)*
   else{cx.arc(ex,by,3.5,0,6.283);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(ex+1,by-1,1.2,0,6.283);cx.fill();cx.fillStyle='#3b2250'}}
  cx.beginPath();if(m==='lose')cx.arc(bx,by+17,6,1.15*Math.PI,1.85*Math.PI);else if(m==='shock')cx.ellipse(bx,by+13,3.5,5,0,0,6.283);else cx.arc(bx,by+9,6,.15*Math.PI,.85*Math.PI);m==='shock'?cx.fill():cx.stroke();
  cx.fillStyle='rgba(255,120,160,.5)';for(const ex of[bx-15,bx+15]){cx.beginPath();cx.arc(ex,by+9,4.5,0,6.283);cx.fill()}
- cx.save();cx.translate(bx+27,by+22);cx.scale(.7,.7);bub(0,0,5);cx.restore();
+ cx.save();cx.translate(bx+27,by+22);cx.scale(.7,.7);bub(0,0,5,0,undefined,undefined,true);cx.restore();
  cx.font='16px sans-serif';cx.fillText(COST[S.cost||0][1],bx+8,by-24);
  const em={greet:'👋',win:'🎉',lose:'💧',gift:'🎁',shock:'❗'}[m];if(em){cx.font='20px sans-serif';cx.fillText(em,bx-10,by-34)}cx.restore()}
-function draw(){bg();cx.save();if(G.shake>0)cx.translate((Math.random()-.5)*8,(Math.random()-.5)*8);cx.font='14px sans-serif';
+function draw(){bg();cx.clearRect(0,0,W,H);B3.length=0;cx.save();if(G.shake>0)cx.translate((Math.random()-.5)*8,(Math.random()-.5)*8);cx.font='14px sans-serif';
  cx.strokeStyle='rgba(255,80,120,.6)';cx.setLineDash([6,6]);cx.beginPath();const ly=R+(LOSE-.5)*RH;cx.moveTo(0,ly);cx.lineTo(W,ly);cx.stroke();cx.setLineDash([]);
  for(const[r,c,b]of cells()){const[x,y]=pos(r,c);bub(x,y,b.dk?8:b.c,b.t,null,b.dk?'?':b.e);if(b.t===3){cx.fillStyle='#fff';cx.font='bold 12px sans-serif';cx.fillText(b.cd,x-(b.cd>9?7:4),y+4)}}
  for(const f of G.fall)bub(f.x,f.y,f.b.dk?8:f.b.c,f.b.t,null,f.b.dk?'?':f.b.e);
  if(!G.shot&&!G.over)guide();
- const a=G.aim;cx.save();cx.translate(SX,SY);const bg2=cx.createRadialGradient(-10,0,4,0,12,36);bg2.addColorStop(0,'#c9a0ff');bg2.addColorStop(1,'#4b2a9a');cx.fillStyle=bg2;cx.beginPath();cx.arc(0,12,34,0,6.283);cx.fill();cx.strokeStyle='#ffd93d';cx.lineWidth=4;cx.stroke();
- cx.rotate(a+Math.PI/2);cx.translate(0,G.recoil*8);const g=cx.createLinearGradient(-14,0,14,0);g.addColorStop(0,'#ff9ad5');g.addColorStop(.5,'#fff');g.addColorStop(1,'#c04fb0');cx.fillStyle=g;cx.beginPath();cx.roundRect(-14,-46,28,60,8);cx.fill();cx.strokeStyle='#8f1f64';cx.lineWidth=2;cx.stroke();cx.restore();
+ const svc=cx;if(T3&&S.q!==0)cx=bx;const a=G.aim;cx.save();cx.translate(SX,SY);const bg2=cx.createRadialGradient(-10,0,4,0,12,36);bg2.addColorStop(0,'#c9a0ff');bg2.addColorStop(1,'#4b2a9a');cx.fillStyle=bg2;cx.beginPath();cx.arc(0,12,34,0,6.283);cx.fill();cx.strokeStyle='#ffd93d';cx.lineWidth=4;cx.stroke();
+ cx.rotate(a+Math.PI/2);cx.translate(0,G.recoil*8);const g=cx.createLinearGradient(-14,0,14,0);g.addColorStop(0,'#ff9ad5');g.addColorStop(.5,'#fff');g.addColorStop(1,'#c04fb0');cx.fillStyle=g;cx.beginPath();cx.roundRect(-14,-46,28,60,8);cx.fill();cx.strokeStyle='#8f1f64';cx.lineWidth=2;cx.stroke();cx.restore();cx=svc;
  if(!G.shot&&!G.over)bub(SX,SY,G.cur.c,0,G.cur.k);if(G.shot)bub(G.shot.x,G.shot.y,G.shot.k.c,0,G.shot.k.k);
  cx.fillStyle='#fff';cx.font='bold 11px sans-serif';cx.fillText('NEXT',SX+58,SY-6);bub(SX+72,SY+14,G.next.c,0);mascot(44,SY-8);if(S.pet){const pi=PETS.findIndex(q=>q[3]===S.pet),pm=IMG['pet'+pi];if(rdy(pm)){const py=SY-8+Math.sin(performance.now()/250)*3;cx.save();cx.beginPath();cx.arc(W-34,py,27,0,6.283);cx.fillStyle='#d9a8ff';cx.fill();cx.clip();cx.drawImage(pm,W-61,py-27,54,54);cx.restore();cx.strokeStyle='#ffd93d';cx.lineWidth=3;cx.beginPath();cx.arc(W-34,py,27,0,6.283);cx.stroke()}}
  for(const p of G.parts){cx.globalAlpha=Math.max(0,p.l/.6);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,3,0,6.283);cx.fill()}cx.globalAlpha=1;cx.restore()}
-let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(G){update(dt);draw()}else bg();requestAnimationFrame(loop)}
+let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(G){update(dt);draw()}else{bg();cx.clearRect(0,0,W,H);B3.length=0}render3D();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);menu();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 
