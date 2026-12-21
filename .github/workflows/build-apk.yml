@@ -22,20 +22,44 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Siapkan kunci tanda tangan tetap (agar APK bisa diperbarui)
+        run: |
+          if [ ! -f kirana.jks ]; then
+            keytool -genkeypair -keystore kirana.jks -storepass kirana123 -keypass kirana123 -alias kirana -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=Kirana Cantik, O=Kirana Cantik, C=ID"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add kirana.jks
+            git commit -m "Tambah kunci tanda tangan APK"
+            git push
+          fi
+
       - name: Siapkan folder www dari file game
         run: |
           mkdir -p www
-          cp index.html www/
+          cp index.html version.json www/ 2>/dev/null || cp index.html www/
           for f in css js assets manifest.json; do [ -e "$f" ] && cp -r "$f" www/ || true; done
           ls www
 
       - name: Pasang Capacitor dan buat proyek Android
         run: |
           npm init -y
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/browser@6
           npx cap init "Kirana Bubble Blast" com.kirana.bubbleblast --web-dir www
           npx cap add android
           sed -i 's/<activity /<activity android:screenOrientation="portrait" /' android/app/src/main/AndroidManifest.xml
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          cat >> android/app/build.gradle <<GRADLE
+          android {
+              signingConfigs {
+                  debug {
+                      storeFile file("$GITHUB_WORKSPACE/kirana.jks")
+                      storePassword 'kirana123'
+                      keyAlias 'kirana'
+                      keyPassword 'kirana123'
+                  }
+              }
+          }
+          GRADLE
 
       - name: Pasang ikon aplikasi
         run: |
@@ -64,7 +88,7 @@ jobs:
           name: Kirana-Bubble-Blast-apk
           path: Kirana-Bubble-Blast.apk
 
-      - name: Rilis APK agar mudah diunduh dari HP
+      - name: Rilis APK agar mudah diunduh dan dipakai fitur pembaruan
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-terbaru
