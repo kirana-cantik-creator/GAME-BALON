@@ -18,16 +18,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Ekstrak ZIP (jika ada) dan siapkan situs
+      - name: Ekstrak ZIP dan siapkan situs
         run: |
           set -e
           mkdir -p _site _extract
           ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n1)
           if [ -n "$ZIP" ]; then
-            echo "Mengekstrak $ZIP"
             unzip -q -o "$ZIP" -d _extract
             IDX=$(find _extract -name index.html | head -n1)
-            [ -n "$IDX" ] || { echo "index.html tidak ditemukan di dalam ZIP"; exit 1; }
+            [ -n "$IDX" ] || { echo "index.html tidak ada di ZIP"; exit 1; }
             SRC=$(dirname "$IDX")
           else
             SRC=.
@@ -35,7 +34,6 @@ jobs:
           tar -C "$SRC" --exclude=./_site --exclude=./_extract --exclude=./.git --exclude=./.github --exclude='*.zip' -cf - . | tar -C _site -xf -
           test -f _site/index.html
           touch _site/.nojekyll
-          ls -R _site | head -40
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
