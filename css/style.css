@@ -36,3 +36,5 @@ select{font:inherit;padding:6px;border-radius:10px}
 #wheel span{position:absolute;left:50%;top:50%;width:60px;margin:-10px 0 0 -30px;text-align:center;font-weight:bold;font-size:14px;color:#3b2250;text-shadow:0 1px #fff8}
 
 .about{margin:10px 0;padding:8px;background:#ffffff26;border-radius:16px}.about p{margin:3px 0}.dev{width:110px;height:110px;filter:drop-shadow(0 4px 6px #0005)}
+
+input[type=range]{width:100%;accent-color:#ffd93d}
