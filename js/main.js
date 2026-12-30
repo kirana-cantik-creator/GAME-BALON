@@ -51,7 +51,7 @@ function wheel(){const d=new Date().toDateString();if(!S.wh||S.wh.d!==d)S.wh={d,
 const COST=[['Pink Princess','👑',0,0],['Crystal Queen','💎',200,170],['Rainbow Girl','🌈',150,300],['Golden Princess','✨',250,45],['Magic Star','⭐',500,230]];
 const CBT=[['+2 tembakan tiap level','+2 shots per level'],['+20% koin kemenangan','+20% win coins'],['+2 tembakan tiap level','+2 shots per level'],['+10% skor','+10% score'],['bola spesial lebih sering','more special balls']];
 function costs(){S.cs=S.cs||[0];show(`<div class=panel><h2>👗 ${T('KOLEKSI KARAKTER','CHARACTERS')}</h2><p>🪙 ${S.coins}</p>${COST.map((c,i)=>`<img class=pic src=assets/characters/skin${i}.webp alt=""><p><b>Kirana ${c[0]}</b><br>${T(CBT[i][0],CBT[i][1])}</p><button class="btn ${(S.cost||0)===i?'b2':''}" data-a=${S.cs.includes(i)?'wear':'buycost'} data-v=${i}>${S.cs.includes(i)?((S.cost||0)===i?'✅ '+T('Dipakai','Worn'):T('Pakai','Wear')):'🪙 '+c[2]}</button>`).join('')}<button class="btn b3" data-a=menu>${T('Kembali','Back')}</button></div>`)}
-const VER=22,PAGE='https://kirana-cantik-creator.github.io/GAME-BALON/',APKURL='https://github.com/kirana-cantik-creator/GAME-BALON/releases/download/apk-terbaru/Kirana-Bubble-Blast.apk';
+const VER=23,PAGE='https://kirana-cantik-creator.github.io/GAME-BALON/',APKURL='https://github.com/kirana-cantik-creator/GAME-BALON/releases/download/apk-terbaru/Kirana-Bubble-Blast.apk';
 const NATIVE=!!(globalThis.Capacitor&&globalThis.Capacitor.isNativePlatform&&globalThis.Capacitor.isNativePlatform());let upd=null;
 const openUrl=u=>{const B=globalThis.Capacitor&&globalThis.Capacitor.Plugins&&globalThis.Capacitor.Plugins.Browser;if(B&&B.open)B.open({url:u});else window.open(u,'_blank')};
 async function checkUpd(manual){try{const r=await fetch(PAGE+'version.json?t='+Date.now(),{cache:'no-store'}),j=await r.json();upd=j.version>VER?j:null;if(manual)updScreen(j)}catch(e){if(manual)updScreen(null)}}
@@ -94,7 +94,7 @@ function start(n){if(n>1000)return menu();const lv=n===0?endless():n===-2?rush()
 function hudUpd(){if(!G)return;$('#hl').textContent=`${G.n===-2?'Color Rush':G.n<0?'Daily':'Lv '+G.n} · ${G.lv.mode==='boss'?BOSSES[G.lv.w]:G.lv.mode}`;$('#hs').textContent='⭐ '+G.score;$('#hh').textContent=(G.lv.animals?(G.lv.mode==='treasure'?'🎁':'🐾')+G.rescued+'/'+G.lv.animals+' ':'')+(G.lv.boss?'👹'+((G.lv.w>=8?11:9)-G.bc%(G.lv.w>=8?11:9))+' ':'')+(G.lv.time?'⏱'+Math.ceil(G.time)+' ':'')+'🎯'+(G.lv.mode==='endless'?'∞':G.shots);
  $('#hb').textContent='💣'+S.bomb;$('#hr').textContent='🌈'+S.rb;$('#hx').textContent='➕'+S.shots;
  const bb=$('#bb');if(G.lv.boss){bb.style.display='block';bb.firstChild.style.width=Math.max(0,100-G.popped/G.lv.bossMax*100)+'%'}}
-function shoot(){if(!G||G.shot||G.over||G.paused||G.shots<1)return;G.shots--;if(G.shots===3)say('low');const sp=16;G.shot={x:SX,y:SY,vx:Math.cos(G.aim)*sp,vy:Math.sin(G.aim)*sp,k:G.cur};G.recoil=1;beep(420,.1,'square',.06);vib(10);hudUpd()}
+function shoot(){if(!G||G.shot||G.over||G.paused||G.shots<1)return;if(!isFinite(G.aim))G.aim=-Math.PI/2;G.shots--;if(G.shots===3)say('low');const sp=16;G.shot={x:SX,y:SY,vx:Math.cos(G.aim)*sp,vy:Math.sin(G.aim)*sp,k:G.cur};G.recoil=1;beep(420,.1,'square',.06);vib(10);hudUpd()}
 function sparks(x,y,c,n=(T3&&S.q!==0?12:8)){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=60+Math.random()*160;G.parts.push({x,y,z:0,vz:(Math.random()-.3)*220,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.6,c})}}
 function popList(list){let n=0;for(const[r,c]of list){const b=G.grid[r][c];if(!b)continue;G.grid[r][c]=null;n++;if(b.a)G.rescued++;const[x,y]=pos(r,c);sparks(x,y,COL[b.c]||'#fff')}
  for(const[r,c]of list)for(const[a,b]of nb(r,c)){const q=get(a,b);if(q&&q.t===2)q.t=0;if(q&&q.t===4&&--q.h<=0)q.t=0;if(q&&q.dk)q.dk=0}return n}
@@ -102,9 +102,9 @@ function drop(){const seen=new Set(),st=[];G.grid[0].forEach((b,c)=>{if(b){seen.
  while(st.length){const[r,c]=st.pop();for(const[a,b]of nb(r,c))if(get(a,b)&&!seen.has(a+','+b)){seen.add(a+','+b);st.push([a,b])}}
  let n=0;for(const[r,c,b]of cells())if(!seen.has(r+','+c)){G.grid[r][c]=null;const[x,y]=pos(r,c);G.fall.push({x,y,vy:0,b});n++;if(b.a)G.rescued++}return n}
 function attach(s){const rr=Math.round((s.y-R)/RH);let best=null,bd=1e9;
- for(let pass=0;pass<2&&!best;pass++)for(let r=Math.max(0,rr-2);r<=Math.min(15,rr+2);r++)for(let c=0;c<(r%2?9:10);c++){if(G.grid[r][c])continue;
+ for(let pass=0;pass<3&&!best;pass++)for(let r=pass===2?0:Math.max(0,rr-2);r<=(pass===2?15:Math.min(15,rr+2));r++)for(let c=0;c<(r%2?9:10);c++){if(G.grid[r][c])continue;
   if(!pass&&r>0&&!nb(r,c).some(p=>get(...p)))continue;const[x,y]=pos(r,c),d=(x-s.x)**2+(y-s.y)**2;if(d<bd){bd=d;best=[r,c]}}
- const[r,c]=best,k=s.k;let n=0,gained=0;
+ if(!best)return end(false);const[r,c]=best,k=s.k;let n=0,gained=0;
  if(k.k==='bomb'){const[x,y]=pos(r,c);n=popList(cells().filter(([a,b])=>{const[px,py]=pos(a,b);return Math.hypot(px-x,py-y)<=R*3.3}).map(q=>[q[0],q[1]]));G.shake=.4;beep(120,.4,'sawtooth',.15);vib(60)}
  else if(k.k==='fire'){const m=Math.hypot(s.vx,s.vy)||1,dx=s.vx/m,dy=s.vy/m;n=popList(cells().filter(([a,b])=>{const[px,py]=pos(a,b);for(let d=0;d<=R*8;d+=R*.8)if(Math.hypot(px-(s.x+dx*d),py-(s.y+dy*d))<R*.9)return true;return false}).map(q=>[q[0],q[1]]));G.shake=.25;beep(300,.3,'sawtooth',.1);vib(30)}
  else if(k.k==='magic'){const t0=nb(r,c).map(p=>[...p,get(...p)]).find(q=>q[2]&&(q[2].t===0||q[2].t===3));if(t0){const col=t0[2].c,seen=new Set([t0[0]+','+t0[1]]),st=[[t0[0],t0[1]]],grp=[];while(st.length){const p=st.pop();grp.push(p);for(const[a,b]of nb(...p)){const q=get(a,b);if(q&&(q.t===0||q.t===3)&&q.c===col&&!seen.has(a+','+b)){seen.add(a+','+b);st.push([a,b])}}}n=popList(grp)}beep(1100,.3,'sine');vib(30)}
@@ -129,16 +129,16 @@ function end(win){G.over=true;say(win?'win':'lose',true);G.mood=win?'win':'lose'
  let chest='';if(win&&G.lv.animals){S.gems+=G.lv.mode==='treasure'?2:1;chest=G.lv.mode==='treasure'?'🎁 +💎2':'🐾 +💎1'}if(win&&G.lv.boss&&G.n>0){const q=Math.random();if(q<.4){S.coins+=200;chest='🧰 +🪙200'}else if(q<.7){S.gems+=10;chest='🧰 +💎10'}else{S.bomb+=3;S.rb+=3;chest='🧰 +💣3 +🌈3'}}
  if(win&&G.n>0&&G.n%100===0&&!(S.wr||[]).includes(G.n/100)){S.wr=(S.wr||[]).concat(G.n/100);S.gems+=20;S.coins+=300;chest+=' 🌍 +💎20 +🪙300'}
  S.best=Math.max(S.best,G.score);save();win?[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle'),i*120)):beep(150,.5,'triangle');
- setTimeout(()=>show(`<div class=panel><h2>${win?'🎉 '+T('MENANG!','VICTORY!'):(G.n===0?'🏁 GAME OVER':'😢 '+T('KALAH','DEFEAT'))}</h2><h1>${'★'.repeat(st)}${'☆'.repeat(3-st)}</h1><p>⭐ ${G.score}</p>${chest?`<p>${chest}</p>`:''}${win?`<p>+🪙 ${bonus}${G.lv.boss?' +💎 5':''}</p>`:''}${win&&G.n>0&&G.n<1000?`<button class=btn data-a=play data-v=${G.n+1}>▶ ${T('Level berikutnya','Next level')}</button>`:''}<button class="btn b2" data-a=play data-v=${G.n}>🔁 ${T('Ulangi','Retry')}</button><button class="btn b2" data-a=share data-v=score>📲 ${T('Bagikan skor ke WhatsApp','Share score on WhatsApp')}</button><button class="btn b3" data-a=map>🗺 ${T('Peta','Map')}</button></div>`),700)}
+ setTimeout(()=>{try{show(`<div class=panel><h2>${win?'🎉 '+T('MENANG!','VICTORY!'):(G.n===0?'🏁 GAME OVER':'😢 '+T('KALAH','DEFEAT'))}</h2><h1>${'★'.repeat(st)}${'☆'.repeat(3-st)}</h1><p>⭐ ${G.score}</p>${chest?`<p>${chest}</p>`:''}${win?`<p>+🪙 ${bonus}${G.lv.boss?' +💎 5':''}</p>`:''}${win&&G.n>0&&G.n<1000?`<button class=btn data-a=play data-v=${G.n+1}>▶ ${T('Level berikutnya','Next level')}</button>`:''}<button class="btn b2" data-a=play data-v=${G.n}>🔁 ${T('Ulangi','Retry')}</button><button class="btn b2" data-a=share data-v=score>📲 ${T('Bagikan skor ke WhatsApp','Share score on WhatsApp')}</button><button class="btn b3" data-a=map>🗺 ${T('Peta','Map')}</button></div>`)}catch(e){showErr(e,'panel');show(`<div class=panel><h2>${win?'🎉':'😢'}</h2><button class=btn data-a=play data-v=${G.n}>🔁</button><button class="btn b3" data-a=map>🗺</button><button class="btn b3" data-a=menu>🏠</button></div>`)}},700)}
 // ---------- input ----------
 function aimAt(e){if(!G||G.over||G.paused)return;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H;
- const t=Math.min(-.12,Math.max(-Math.PI+.12,Math.atan2(y-SY,x-SX)));G.aim=e.type==='pointermove'?G.aim+(t-G.aim)*[.4,.7,1][(S.sens||3)-1]:t}
+ const t=Math.min(-.12,Math.max(-Math.PI+.12,Math.atan2(y-SY,x-SX)));if(!isFinite(t))return;G.aim=e.type==='pointermove'?G.aim+(t-G.aim)*[.4,.7,1][(S.sens||3)-1]:t}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);aimAt(e)});cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')aimAt(e)});cv.addEventListener('pointerup',e=>{aimAt(e);shoot()});
 // ---------- update/draw ----------
 function update(dt){if(G.paused||G.over&&!G.shot&&0)return;
  G.recoil=Math.max(0,G.recoil-dt*5);G.shake=Math.max(0,G.shake-dt);if(G.moodT>0&&(G.moodT-=dt)<=0&&!G.over)G.mood='idle';if(G.sayT>0)G.sayT-=dt;
  if(G.lv.time&&!G.over){G.time-=dt;if(G.time<=0){G.time=0;end(false)}if(!(rec++%15))hudUpd()}
- const s=G.shot;if(s&&!G.over){for(let i=0;i<4;i++){s.x+=s.vx/4;s.y+=s.vy/4;
+ const s=G.shot;if(s&&!G.over){if((s.age=(s.age||0)+dt)>12){G.shot=null;s.y=Math.max(R,Math.min(s.y,SY));s.x=Math.max(R,Math.min(W-R,s.x));attach(s);if(!G.over){G.cur=G.next;G.next=pick()}hudUpd()}else for(let i=0;i<4;i++){s.x+=s.vx/4;s.y+=s.vy/4;
   if(s.x<R){s.x=R;s.vx=-s.vx;beep(330,.04)}if(s.x>W-R){s.x=W-R;s.vx=-s.vx;beep(330,.04)}
   let hit=s.y<=R;if(!hit)for(const[r,c]of cells().map(q=>q)){const[x,y]=pos(r,c);if((x-s.x)**2+(y-s.y)**2<(2*R-4)**2){hit=true;break}}
   if(hit){G.shot=null;attach(s);if(!G.over){G.cur=G.next;G.next=pick()}hudUpd();break}}}
@@ -227,7 +227,10 @@ function draw(){bg();cx.clearRect(0,0,W,H);B3.length=0;D3.length=0;P3.length=0;c
  if(!G.shot&&!G.over)bub(SX,SY,G.cur.c,0,G.cur.k);if(G.shot)bub(G.shot.x,G.shot.y,G.shot.k.c,0,G.shot.k.k);
  cx.fillStyle='#fff';cx.font='bold 11px sans-serif';cx.fillText('NEXT',SX+58,SY-6);bub(SX+72,SY+14,G.next.c,0);mascot(44,SY-8);speech();if(S.pet){const pi=PETS.findIndex(q=>q[3]===S.pet),pm=IMG['pet'+pi];if(rdy(pm)){const py=SY-8+Math.sin(performance.now()/250)*3;cx.save();cx.beginPath();cx.arc(W-34,py,27,0,6.283);cx.fillStyle='#d9a8ff';cx.fill();cx.clip();cx.drawImage(pm,W-61,py-27,54,54);cx.restore();cx.strokeStyle='#ffd93d';cx.lineWidth=3;cx.beginPath();cx.arc(W-34,py,27,0,6.283);cx.stroke()}}
  for(const p of G.parts){if(T3&&S.q!==0){P3.push(p);continue}cx.globalAlpha=Math.max(0,p.l/.6);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,3,0,6.283);cx.fill()}cx.globalAlpha=1;cx.restore()}
-let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;FDT=dt;if(G){update(dt);draw()}else{bg();cx.clearRect(0,0,W,H);B3.length=0;D3.length=0;P3.length=0}render3D();requestAnimationFrame(loop)}
+function showErr(e,where){try{let d=document.getElementById('err');if(!d){d=document.createElement('div');d.id='err';d.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:999;background:#000d;color:#fff;font:11px monospace;padding:6px;border-radius:8px;max-height:30vh;overflow:auto;pointer-events:auto';d.onclick=()=>d.remove();document.body.appendChild(d)}d.textContent='⚠ '+where+': '+(e&&e.message||e)+' (v'+VER+') — ketuk untuk menutup'}catch(x){}}
+if(globalThis.addEventListener){globalThis.addEventListener('error',ev=>showErr(ev.error||ev.message,'error'));globalThis.addEventListener('unhandledrejection',ev=>showErr(ev.reason,'janji'))}
+if(globalThis.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;FDT=dt;try{if(G){update(dt);draw()}else{bg();cx.clearRect(0,0,W,H);B3.length=0;D3.length=0;P3.length=0}render3D();}catch(e){showErr(e,'loop')}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);menu();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 
